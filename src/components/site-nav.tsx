@@ -29,6 +29,13 @@ function linkClassName(isActive: boolean) {
     : "text-muted-foreground hover:text-foreground";
 }
 
+// Home only counts as active on "/" itself, but other links also count as
+// active on their sub-pages, e.g. "/workshops" on "/workshops/some-slug".
+export function isLinkActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -38,7 +45,7 @@ export function SiteNav() {
       <nav aria-label="Main" className="hidden sm:block">
         <ul className="flex items-center gap-4 text-sm">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive = isLinkActive(pathname, link.href);
             return (
               <li key={link.href}>
                 <Link
@@ -72,7 +79,7 @@ export function SiteNav() {
           <nav aria-label="Main" className="px-4">
             <ul className="flex flex-col gap-4 text-sm">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href;
+                const isActive = isLinkActive(pathname, link.href);
                 return (
                   <li key={link.href}>
                     <Link
